@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banco de Dados nas redes Sociais</title>
+    <link href="dist/output.css" rel="stylesheet">
+     <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .panel {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            height: fit-content;
+        }
+        
+        .social-panel {
+            min-height: 80vh;
+        }
+        
+        h2 {
+            color: #4361ee;
+            margin-top: 0;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn {
+            background-color: #4361ee;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn:hover {
+            background-color: #3a56d4;
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #5a6268;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        
+        .post {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .post-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            color: #6c757d;
+            font-weight: bold;
+        }
+        
+        .post-author {
+            font-weight: 600;
+            flex-grow: 1;
+        }
+        
+        .post-content {
+            padding: 15px;
+        }
+        
+        .post-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 15px;
+            padding: 0 15px 15px;
+        }
+        
+        .like-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .like-btn.liked {
+            color: #ef233c;
+        }
+        
+        .like-btn i {
+            font-size: 1.2rem;
+        }
+        
+        .database-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        
+        .database-table th, 
+        .database-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .database-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        .database-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .highlight {
+            animation: highlight 1.5s;
+        }
+        
+        @keyframes highlight {
+            0% { background-color: rgba(67, 97, 238, 0.2); }
+            100% { background-color: transparent; }
+        }
+        
+        .preview-image {
+            width: 100%;
+            max-height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .tab.active {
+            border-bottom: 2px solid #4361ee;
+            color: #4361ee;
+            font-weight: 500;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .event-log {
+            height: 300px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.85rem;
+        }
+        
+        .event-entry {
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .event-time {
+            color: #6c757d;
+            font-size: 0.8rem;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+        
+        .badge-primary {
+            background-color: #4361ee;
+            color: white;
+        }
+        
+        .badge-warning {
+            background-color: #ffd166;
+            color: #333;
+        }
+        
+        .badge-success {
+            background-color: #06d6a0;
+            color: white;
+        }
+        
+        .like-animation {
+            animation: heartbeat 0.5s;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Painel de Controle -->
+        <div class="panel">
+            <h2>
+                <i class="fas fa-sliders-h"></i> Controles
+            </h2>
+            
+            <div class="form-group">
+                <label for="new-user">Novo Usuário</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="text" id="new-user" placeholder="Nome do usuário">
+                    <button class="btn" onclick="addUser()">
+                        <i class="fas fa-user-plus"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="post-user">Usuário</label>
+                <select id="post-user">
+                    <option value="" selected disabled>Selecione um usuário</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="post-caption">Legenda</label>
+                <input type="text" id="post-caption" placeholder="Digite uma legenda...">
+            </div>
+            
+            <div class="form-group">
+                <label for="post-image">Imagem (URL)</label>
+                <input type="text" id="post-image" placeholder="Cole a URL da imagem">
+                <button class="btn-secondary" style="margin-top: 5px; padding: 5px 10px;" onclick="previewImage()">
+                    <i class="fas fa-eye"></i> Visualizar
+                </button>
+                <img id="image-preview" class="preview-image">
+            </div>
+            
+            <button class="btn" onclick="addPost()" style="width: 100%;">
+                <i class="fas fa-plus-circle"></i> Criar Postagem
+            </button>
+            
+            <div style="margin-top: 30px;">
+                <h2>
+                    <i class="fas fa-random"></i> Simular Ações
+                </h2>
+                <button class="btn-secondary" onclick="simulateActivity()" style="width: 100%; margin-top: 10px;">
+                    <i class="fas fa-bolt"></i> Simular Interação
+                </button>
+            </div>
+        </div>
+        
+        <!-- Painel Social -->
+        <div class="panel social-panel">
+            <h2>
+                <i class="fas fa-thumbs-up"></i> Rede Social
+            </h2>
+            <div id="social-feed">
+                <div style="text-align: center; padding: 40px; color: #666;">
+                    <i class="fas fa-camera fa-2x" style="margin-bottom: 10px;"></i>
+                    <p>Nenhuma postagem ainda. Crie a primeira postagem!</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Painel do Banco de Dados -->
+        <div class="panel">
+            <h2>
+                <i class="fas fa-database"></i> Banco de Dados
+            </h2>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="showTab('users-tab')">Usuários</div>
+                <div class="tab" onclick="showTab('posts-tab')">Postagens</div>
+                <div class="tab" onclick="showTab('logs-tab')">Logs</div>
+            </div>
+            
+            <div id="users-tab" class="tab-content active">
+                <table class="database-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Posts</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table">
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 20px; color: #666;">
+                                Nenhum usuário cadastrado
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="posts-tab" class="tab-content">
+                <table class="database-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Usuário</th>
+                            <th>Curtidas</th>
+                            <th>Visualizações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="posts-table">
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
+                                Nenhuma postagem criada
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="logs-tab" class="tab-content">
+                <div class="event-log" id="event-log">
+                    <div class="event-entry">
+                        <div class="event-time">[Sistema]</div>
+                        Banco de dados iniciado e pronto para interações
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Banco de dados em memória
+        const database = {
+            users: [],
+            posts: [],
+            nextUserId: 1,
+            nextPostId: 1,
+            events: [
+                { type: 'system', message: 'Banco de dados iniciado e pronto para interações', timestamp: new Date() }
+            ]
+        };
+
+        // DOM Elements
+        const userSelect = document.getElementById('post-user');
+        const usersTable = document.getElementById('users-table');
+        const postsTable = document.getElementById('posts-table');
+        const socialFeed = document.getElementById('social-feed');
+        const eventLog = document.getElementById('event-log');
+        const imagePreview = document.getElementById('image-preview');
+
+        // Funções principais
+        function addUser() {
+            const userName = document.getElementById('new-user').value.trim();
+            
+            if (!userName) {
+                alert('Por favor, digite um nome para o usuário');
+                return;
+            }
+            
+            const newUser = {
+                id: database.nextUserId++,
+                name: userName
+            };
+            
+            database.users.push(newUser);
+            document.getElementById('new-user').value = '';
+            
+            // Atualiza interface
+            updateUserDropdown();
+            updateUsersTable();
+            
+            // Log
+            logEvent('user', `Novo usuário criado: ${userName}`);
+            
+            // Feedback
+            alert(`Usuário "${userName}" adicionado com sucesso!`);
+        }
+        
+        function updateUserDropdown() {
+            userSelect.innerHTML = '<option value="" selected disabled>Selecione um usuário</option>';
+            
+            database.users.forEach(user => {
+                const option = document.createElement('option');
+                option.value = user.id;
+                option.textContent = user.name;
+                userSelect.appendChild(option);
+            });
+        }
+        
+        function updateUsersTable() {
+            usersTable.innerHTML = '';
+            
+            if (database.users.length === 0) {
+                usersTable.innerHTML = `
+                    <tr>
+                        <td colspan="3" style="text-align: center; padding: 20px; color: #666;">
+                            Nenhum usuário cadastrado
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            database.users.forEach(user => {
+                const postCount = database.posts.filter(post => post.userId === user.id).length;
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${postCount}</td>
+                `;
+                
+                usersTable.appendChild(row);
+            });
+        }
+        
+        function updatePostsTable() {
+            postsTable.innerHTML = '';
+            
+            if (database.posts.length === 0) {
+                postsTable.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 20px; color: #666;">
+                            Nenhuma postagem criada
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            database.posts.forEach(post => {
+                const user = database.users.find(u => u.id === post.userId);
+                const userName = user ? user.name : 'Desconhecido';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${post.id}</td>
+                    <td>${userName}</td>
+                    <td>${post.likes}</td>
+                    <td>${post.views}</td>
+                `;
+                
+                postsTable.appendChild(row);
+            });
+        }
+        
+        function previewImage() {
+            const imageUrl = document.getElementById('post-image').value.trim();
+            
+            if (!imageUrl) {
+                alert('Por favor, insira uma URL válida');
+                return;
+            }
+            
+            imagePreview.src = imageUrl;
+            imagePreview.style.display = 'block';
+            
+            // Verificar se a imagem carregou
+            imagePreview.onerror = function() {
+                alert('Não foi possível carregar a imagem desta URL. Verifique o link.');
+                imagePreview.style.display = 'none';
+            };
+        }
+        
+        function addPost() {
+            const userId = parseInt(userSelect.value);
+            const caption = document.getElementById('post-caption').value.trim();
+            const imageUrl = document.getElementById('post-image').value.trim();
+            
+            if (!userId || isNaN(userId)) {
+                alert('Selecione um usuário válido');
+                return;
+            }
+            
+            if (!caption) {
+                alert('Digite uma legenda para a postagem');
+                return;
+            }
+            
+            if (!imageUrl) {
+                alert('Insira a URL de uma imagem');
+                return;
+            }
+            
+            const user = database.users.find(u => u.id === userId);
+            
+            const newPost = {
+                id: database.nextPostId++,
+                userId: userId,
+                caption: caption,
+                imageUrl: imageUrl,
+                likes: 0,
+                views: 0,
+                timestamp: new Date()
+            };
+            
+            database.posts.push(newPost);
+            
+            // Resetar formulário
+            document.getElementById('post-caption').value = '';
+            document.getElementById('post-image').value = '';
+            imagePreview.style.display = 'none';
+            
+            // Atualizar interface
+            renderPosts();
+            updatePostsTable();
+            
+            // Log
+            logEvent('post', `${user.name} criou uma nova postagem: "${caption.substring(0, 20)}${caption.length > 20 ? '...' : ''}"`);
+            
+            // Feedback
+            alert(`Postagem de ${user.name} criada com sucesso!`);
+        }
+        
+        function renderPosts() {
+            socialFeed.innerHTML = '';
+            
+            if (database.posts.length === 0) {
+                socialFeed.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <i class="fas fa-camera fa-2x" style="margin-bottom: 10px;"></i>
+                        <p>Nenhuma postagem ainda. Crie a primeira postagem!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Ordenar por mais recente primeiro
+            const sortedPosts = [...database.posts].sort((a, b) => b.id - a.id);
+            
+            sortedPosts.forEach(post => {
+                const user = database.users.find(u => u.id === post.userId);
+                
+                const postElement = document.createElement('div');
+                postElement.className = 'post';
+                postElement.innerHTML = `
+                    <div class="post-header">
+                        <div class="post-avatar">${user.name.charAt(0).toUpperCase()}</div>
+                        <div class="post-author">${user.name}</div>
+                        <button class="like-btn" onclick="likePost(${post.id})" id="like-btn-${post.id}">
+                            <i class="far fa-heart"></i>
+                            <span id="like-count-${post.id}">${post.likes}</span>
+                        </button>
+                    </div>
+                    <div class="post-content">
+                        <img src="${post.imageUrl}" class="post-image" onclick="viewPost(${post.id})">
+                        <p>${post.caption}</p>
+                    </div>
+                    <div class="post-actions">
+                        <button class="like-btn" onclick="likePost(${post.id})" id="like-btn-mobile-${post.id}">
+                            <i class="far fa-heart"></i> Curtir
+                        </button>
+                    </div>
+                `;
+                
+                socialFeed.appendChild(postElement);
+            });
+        }
+        
+        function likePost(postId) {
+            const post = database.posts.find(p => p.id === postId);
+            
+            if (!post) return;
+            
+            post.likes++;
+            
+            // Atualizar botões de like
+            const likeBtns = document.querySelectorAll(`[id^="like-btn-${postId}"]`);
+            likeBtns.forEach(btn => {
+                btn.innerHTML = `<i class="fas fa-heart"></i> ${post.likes}`;
+                btn.classList.add('liked');
+                
+                // Adicionar animação
+                const icon = btn.querySelector('i');
+                icon.classList.add('like-animation');
+                setTimeout(() => icon.classList.remove('like-animation'), 500);
+            });
+            
+            // Atualizar tabela
+            updatePostsTable();
+            
+            // Log
+            const user = database.users.find(u => u.id === post.userId);
+            logEvent('like', `Post #${postId} de ${user.name} recebeu uma curtida (Total: ${post.likes})`);
+        }
+        
+        function viewPost(postId) {
+            const post = database.posts.find(p => p.id === postId);
+            
+            if (!post) return;
+            
+            post.views++;
+            
+            // Log
+            const user = database.users.find(u => u.id === post.userId);
+            logEvent('view', `Post #${postId} de ${user.name} foi visualizado (Total: ${post.views})`);
+            
+            // Atualizar tabela
+            updatePostsTable();
+            
+            // Feedback
+            alert(`Você visualizou o post de ${user.name}!`);
+        }
+        
+        function simulateActivity() {
+            if (database.posts.length === 0) {
+                alert('Crie algumas postagens primeiro!');
+                return;
+            }
+            
+            // Selecionar um post aleatório
+            const randomIndex = Math.floor(Math.random() * database.posts.length);
+            const post = database.posts[randomIndex];
+            
+            // Decidir aleatoriamente entre curtir ou visualizar
+            const action = Math.random() > 0.5 ? 'like' : 'view';
+            
+            if (action === 'like') {
+                likePost(post.id);
+                alert(`Simulação: Alguém curtiu o post de ${database.users.find(u => u.id === post.userId).name}!`);
+            } else {
+                viewPost(post.id);
+            }
+        }
+        
+        function logEvent(type, message) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            
+            const event = {
+                type: type,
+                message: message,
+                timestamp: now
+            };
+            
+            database.events.push(event);
+            
+            // Atualizar log na interface
+            updateEventLog();
+        }
+        
+        function updateEventLog() {
+            eventLog.innerHTML = '';
+            
+            database.events.slice().reverse().forEach(event => {
+                const entry = document.createElement('div');
+                entry.className = 'event-entry';
+                
+                let typeBadge = '';
+                if (event.type === 'user') {
+                    typeBadge = '<span class="badge badge-warning">USUÁRIO</span>';
+                } else if (event.type === 'post') {
+                    typeBadge = '<span class="badge badge-primary">POSTAGEM</span>';
+                } else if (event.type === 'like') {
+                    typeBadge = '<span class="badge badge-success">CURTIDA</span>';
+                } else if (event.type === 'view') {
+                    typeBadge = '<span class="badge badge-primary">VISUALIZAÇÃO</span>';
+                }
+                
+                entry.innerHTML = `
+                    <div class="event-time">[${event.timestamp.toLocaleTimeString()}] ${typeBadge}</div>
+                    ${event.message}
+                `;
+                
+                eventLog.appendChild(entry);
+            });
+        }
+        
+        function showTab(tabId) {
+            // Esconder todas as tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Desmarcar todas as tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar a tab selecionada
+            document.getElementById(tabId).classList.add('active');
+            
+            // Marcar a tab selecionada
+            document.querySelectorAll('.tab').forEach(tab => {
+                if (tab.textContent.toLowerCase().includes(tabId.replace('-tab', ''))) {
+                    tab.classList.add('active');
+                }
+            });
+        }
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            // Adicionar alguns dados de exemplo
+            database.users.push(
+                { id: 1, name: "Ana Silva" },
+                { id: 2, name: "Carlos Oliveira" }
+            );
+            
+            database.posts.push(
+                {
+                    id: 1,
+                    userId: 1,
+                    caption: "Minha viagem para a praia! 🏖️ #ferias",
+                    imageUrl: "https://images.unsplash.com/photo-1505245208761-ba872912fac0",
+                    likes: 8,
+                    views: 12,
+                    timestamp: new Date()
+                },
+                {
+                    id: 2,
+                    userId: 2,
+                    caption: "Nosso time ganhou o campeonato! ⚽ #futebol",
+                    imageUrl: "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e",
+                    likes: 15,
+                    views: 20,
+                    timestamp: new Date()
+                }
+            );
+            
+            updateUserDropdown();
+            updateUsersTable();
+            updatePostsTable();
+            renderPosts();
+            updateEventLog();
+        });
+    </script>
+</body>
+
+</html>
